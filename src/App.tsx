@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Logo } from './components/Logo';
 import { BingoBoard } from './components/BingoBoard';
 import { MediaPanel } from './components/MediaPanel';
@@ -9,13 +9,39 @@ import './index.css';
 
 const pad = (n: number) => n.toString().padStart(2, '0');
 
+const toggleFullscreen = () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+  document.documentElement
+    .requestFullscreen()
+    .then(() => {
+      // Chrome: keep Esc for "Tancar premi" while in full screen (hold Esc to leave it).
+      const kb = (navigator as Navigator & { keyboard?: { lock?: (keys: string[]) => Promise<void> } }).keyboard;
+      kb?.lock?.(['Escape']).catch(() => {});
+    })
+    .catch(() => {});
+};
+
+const SHORTCUTS: [string, string][] = [
+  ['Enter', 'Següent número'],
+  ['L', 'Línia'],
+  ['Q', 'Quina'],
+  ['P', 'Reproduir / Pausa'],
+  ['F', 'Pantalla completa'],
+  ['N', 'Nova partida'],
+  ['Esc', 'Tancar premi'],
+];
+
 const App: React.FC = () => {
   const [currentNumber, setCurrentNumber] = useState<number | null>(null);
   const [previousNumbers, setPreviousNumbers] = useState<number[]>([]);
   const [showLiniaCantada, setShowLiniaCantada] = useState(false);
   const [showQuinaMessage, setShowQuinaMessage] = useState(false);
   const [animKey, setAnimKey] = useState(0);
-  const [enterEnabled, setEnterEnabled] = useState(true);
+  const [confirmNewGame, setConfirmNewGame] = useState(false);
+  const confirmTimer = useRef<number | null>(null);
 
   const numberStore = useNumberStore();
   const player = useSongPlayer(currentNumber);
@@ -24,14 +50,23 @@ const App: React.FC = () => {
     numberStore.initialize();
   }, []);
 
+  // Enter is blocked while the Quina screen is open (same as before).
+  const enterEnabled = !showQuinaMessage;
+
+  const resetGame = () => {
+    numberStore.reset();
+    setCurrentNumber(null);
+    setPreviousNumbers([]);
+    setShowLiniaCantada(false);
+    setShowQuinaMessage(false);
+  };
+
   const generateRandomNumber = () => {
     if (!enterEnabled) return;
 
     const nextNumber = numberStore.getNextNumber();
     if (nextNumber === null) {
-      numberStore.reset();
-      setCurrentNumber(null);
-      setPreviousNumbers([]);
+      resetGame();
       return;
     }
 
@@ -40,23 +75,49 @@ const App: React.FC = () => {
     setAnimKey((k) => k + 1);
   };
 
-  useEffect(() => {
-    const handleKeyPress = (event: KeyboardEvent) => {
-      if (event.key === 'Enter' && enterEnabled) {
-        generateRandomNumber();
-      }
-      if (event.key.toLowerCase() === 'l') {
-        setShowLiniaCantada((prev) => !prev);
-      }
-      if (event.key.toLowerCase() === 'q') {
-        setShowQuinaMessage((prev) => !prev);
-        setEnterEnabled((prev) => !prev);
-      }
-    };
+  // N asks to be pressed twice, so a slip of the finger never wipes a game.
+  const requestNewGame = () => {
+    if (confirmTimer.current) clearTimeout(confirmTimer.current);
+    if (confirmNewGame) {
+      setConfirmNewGame(false);
+      resetGame();
+      return;
+    }
+    setConfirmNewGame(true);
+    confirmTimer.current = window.setTimeout(() => setConfirmNewGame(false), 3000);
+  };
 
-    window.addEventListener('keydown', handleKeyPress);
-    return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [enterEnabled]);
+  // Always call the latest handlers from the single key listener.
+  const keyHandler = useRef<(event: KeyboardEvent) => void>(() => {});
+  keyHandler.current = (event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      generateRandomNumber();
+    } else if (key === 'l') {
+      setShowLiniaCantada((prev) => !prev);
+    } else if (key === 'q') {
+      setShowQuinaMessage((prev) => !prev);
+    } else if (key === 'p' || event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) player.toggle();
+    } else if (key === 'f') {
+      toggleFullscreen();
+    } else if (key === 'n') {
+      if (!event.repeat) requestNewGame();
+    } else if (event.key === 'Escape') {
+      setShowLiniaCantada(false);
+      setShowQuinaMessage(false);
+    }
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keyHandler.current(event);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const lastNumbers = previousNumbers.slice(0, 5);
   const pending = 90 - previousNumbers.length;
@@ -97,7 +158,6 @@ const App: React.FC = () => {
                 {currentNumber ? pad(currentNumber) : '?'}
               </div>
             </div>
-            <div className="now-caption">Escolta, marca i canta.</div>
           </section>
 
           <MediaPanel currentNumber={currentNumber} player={player} />
@@ -154,16 +214,18 @@ const App: React.FC = () => {
           <br />
           de teclat
         </div>
-        <div className="shortcut">
-          <kbd>Enter</kbd> Següent número
-        </div>
-        <div className="shortcut">
-          <kbd>L</kbd> Línia
-        </div>
-        <div className="shortcut">
-          <kbd>Q</kbd> Quina
-        </div>
+        {SHORTCUTS.map(([key, label]) => (
+          <div key={key} className="shortcut">
+            <kbd>{key}</kbd> {label}
+          </div>
+        ))}
       </footer>
+
+      {confirmNewGame && (
+        <div className="toast" role="status">
+          Prem <kbd>N</kbd> un altre cop per començar una nova partida
+        </div>
+      )}
 
       {celebration && (
         <Celebration type={celebration} count={previousNumbers.length} lastNumber={currentNumber} />

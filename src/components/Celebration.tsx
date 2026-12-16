@@ -85,7 +85,7 @@ export const Celebration: React.FC<CelebrationProps> = ({ type, count, lastNumbe
       </div>
 
       <div className="celebration__hint">
-        <kbd>{type === 'quina' ? 'Q' : 'L'}</kbd> per tancar
+        <kbd>Esc</kbd> per tancar
       </div>
     </div>
   );

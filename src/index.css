@@ -100,7 +100,7 @@ kbd {
 }
 
 .col--left {
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.5fr);
 }
 
 .col--right {
@@ -156,7 +156,7 @@ kbd {
   flex-direction: column;
   align-items: flex-start;
   font-family: var(--display);
-  line-height: 0.82;
+  line-height: 0.92;
   color: var(--ink);
   -webkit-text-stroke: 0.14em var(--white);
   paint-order: stroke fill;
@@ -177,6 +177,7 @@ kbd {
 .wordmark__exp {
   font-size: 0.34em;
   margin-left: 0.45em;
+  margin-top: 0.38em;
 }
 
 /* ───────── Header ───────── */
@@ -289,17 +290,6 @@ kbd {
   100% { transform: none; opacity: 1; }
 }
 
-.now-caption {
-  align-self: center;
-  padding: 4px 12px 3px;
-  font-family: var(--display);
-  font-size: 20px;
-  text-transform: uppercase;
-  color: var(--white);
-  background: var(--pink);
-  transform: rotate(-1.5deg);
-}
-
 /* ───────── Media ───────── */
 
 .media-card {
@@ -364,12 +354,37 @@ kbd {
   gap: 14px;
 }
 
-.play-state {
+.play-btn {
   display: inline-flex;
-  color: var(--pink);
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  color: var(--white);
+  background: var(--pink);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s ease;
 }
 
-.play-state.is-playing {
+.play-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.play-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.play-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.play-btn.is-playing svg {
   animation: beat 0.8s ease-in-out infinite;
 }
 
@@ -380,9 +395,26 @@ kbd {
 .progress {
   position: relative;
   flex: 1;
-  height: 10px;
+  height: 14px;
+  touch-action: none;
   background: var(--pink-soft);
   border: 2px solid var(--ink);
+}
+
+.progress.is-active {
+  cursor: pointer;
+}
+
+/* Bigger invisible hit area so the bar is easy to grab */
+.progress::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
+
+.progress.is-dragging .progress__fill,
+.progress.is-dragging .progress__thumb {
+  transition: none;
 }
 
 .progress__fill {
@@ -395,8 +427,8 @@ kbd {
 .progress__thumb {
   position: absolute;
   top: 50%;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   background: var(--ink);
   border: 3px solid var(--white);
   border-radius: 50%;
@@ -489,7 +521,7 @@ kbd {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   grid-template-rows: repeat(9, minmax(0, 1fr));
-  gap: 7px;
+  gap: 6px;
 }
 
 .board-cell {
@@ -497,7 +529,7 @@ kbd {
   align-items: center;
   justify-content: center;
   font-family: var(--display);
-  font-size: min(6.4cqh, 3.5cqw);
+  font-size: min(9cqh, 4.8cqw);
   color: var(--ink);
   background: var(--white);
   border: 2px solid var(--ink);
@@ -582,9 +614,9 @@ kbd {
 .shortcut {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 17px;
   text-transform: uppercase;
 }
 
@@ -895,4 +927,31 @@ kbd {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ───────── New game confirmation ───────── */
+
+.toast {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 120px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 28px;
+  font-family: var(--display);
+  font-size: 24px;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--ink);
+  border: 3px solid var(--white);
+  box-shadow: 8px 8px 0 var(--pink-deep);
+  transform: translateX(-50%) rotate(-2deg);
+  animation: toast-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes toast-in {
+  0% { transform: translateX(-50%) translateY(30px) rotate(-2deg); opacity: 0; }
+  100% { transform: translateX(-50%) rotate(-2deg); opacity: 1; }
 }
