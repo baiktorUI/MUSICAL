@@ -1,14 +1,12 @@
 import React from 'react';
-import logo from '../assets/logo/logo.png';
 
-export const Logo: React.FC = () => {
+/** "uUH QUINA EXPERIENCE" wordmark, in the style of the event poster. */
+export const Logo: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
-    <div className="logo-container">
-      <img 
-        src={logo} 
-        alt="Logo"
-        className="w-full h-full object-contain"
-      />
+    <div className={`wordmark ${className}`} aria-label="uUH QUINA EXPERIENCE">
+      <span className="wordmark__uuh">uUH</span>
+      <span className="wordmark__quina">QUINA</span>
+      <span className="wordmark__exp">EXPERIENCE</span>
     </div>
   );
 };

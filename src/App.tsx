@@ -64,17 +64,19 @@ const App: React.FC = () => {
 
   return (
     <div className="app">
+      <div className="ghost" aria-hidden="true">
+        <span>LA MILLOR</span>
+        <span>QUINA</span>
+        <span>MUSICAL</span>
+        <span>COSTA BRAVA</span>
+      </div>
+
       <header className="header">
         <div className="header__brand">
+          <Logo />
           <div className="header__tagline">
-            BONA MÚSICA.
-            <br />
-            BONA
-            <br />
-            COMPANYIA.
-          </div>
-          <div className="logo-badge">
-            <Logo />
+            LA QUINA DELS
+            <strong>Uuhquexungu!</strong>
           </div>
         </div>
         <div className="header__actions">
@@ -124,9 +126,8 @@ const App: React.FC = () => {
 
           <section className="card board-card">
             <div className="card-head">
-              <div className="board-title">
-                El repertori <span className="slash">/</span> <span className="board-pending">{pending} pendents</span>
-              </div>
+              <div className="card-title">El repertori</div>
+              <span className="board-pending">{pending} pendents</span>
               <div className="counter">
                 <strong>{previousNumbers.length}</strong> / 90
               </div>

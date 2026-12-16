@@ -2,8 +2,8 @@ import confetti from 'canvas-confetti';
 
 export type StopFn = () => void;
 
-const LINIA_COLORS = ['#2563eb', '#60a5fa', '#93c5fd', '#ffffff', '#facc15'];
-const QUINA_COLORS = ['#facc15', '#fde68a', '#f59e0b', '#ffffff', '#2563eb', '#ef4444', '#a855f7'];
+const LINIA_COLORS = ['#ec1e8c', '#ff5fb4', '#ffffff', '#111111'];
+const QUINA_COLORS = ['#ec1e8c', '#ff5fb4', '#ffffff', '#111111', '#ffd1ea'];
 const Z = 1000;
 
 /** Línia: big central burst + side cannons every couple of seconds while open. */

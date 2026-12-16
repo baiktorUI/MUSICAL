@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { celebrateLinia, celebrateQuina } from '../utils/confetti';
+import { Logo } from './Logo';
 
 export type CelebrationType = 'linia' | 'quina';
 
@@ -77,6 +78,10 @@ export const Celebration: React.FC<CelebrationProps> = ({ type, count, lastNumbe
             <strong>{lastNumber.toString().padStart(2, '0')}</strong>
           </div>
         )}
+      </div>
+
+      <div className="celebration__logo">
+        <Logo />
       </div>
 
       <div className="celebration__hint">
