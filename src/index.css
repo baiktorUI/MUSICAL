@@ -175,9 +175,9 @@ kbd {
 }
 
 .wordmark__exp {
-  font-size: 0.34em;
-  margin-left: 0.45em;
-  margin-top: 0.38em;
+  font-size: 0.47em;
+  margin-left: 0.12em;
+  margin-top: 0.28em;
 }
 
 /* ───────── Header ───────── */
@@ -186,7 +186,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 4px 0;
+  padding: 6px 4px 12px;
 }
 
 .header__brand {
