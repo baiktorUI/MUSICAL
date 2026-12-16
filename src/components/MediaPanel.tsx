@@ -37,7 +37,7 @@ export const MediaPanel: React.FC<MediaPanelProps> = ({ currentNumber, player })
 
   return (
     <section className="card media-card">
-      <div className="card-title">{currentNumber ? `Cançó ${currentNumber}` : 'Cançó'}</div>
+      <div className="card-title">Ara sona</div>
 
       <div className="media-frame">
         {content ? (

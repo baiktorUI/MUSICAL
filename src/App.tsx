@@ -153,7 +153,7 @@ const App: React.FC = () => {
       <main className="main">
         <div className="col col--left">
           <section className="card now-card">
-            <div className="card-title">ARA SONA /</div>
+            <div className="card-title">El número</div>
             <div className="now-number-wrap">
               <div key={animKey} className={`now-number ${currentNumber ? 'pop' : 'is-empty'}`}>
                 {currentNumber ? pad(currentNumber) : '?'}
