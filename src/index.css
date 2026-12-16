@@ -133,11 +133,11 @@ kbd {
 /* Black sticker label sitting on the card edge */
 .card-title {
   position: absolute;
-  top: -18px;
-  left: 18px;
-  padding: 6px 14px 5px;
+  top: -13px;
+  left: 16px;
+  padding: 4px 10px 3px;
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   color: var(--white);
