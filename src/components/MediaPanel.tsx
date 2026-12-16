@@ -95,7 +95,6 @@ export const MediaPanel: React.FC<MediaPanelProps> = ({ currentNumber, player })
         <span className="time">
           {formatTime(player.progress)} / {formatTime(player.duration)}
         </span>
-        <kbd>P</kbd>
       </div>
     </section>
   );
