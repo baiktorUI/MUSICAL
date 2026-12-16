@@ -24,6 +24,12 @@ const toggleFullscreen = () => {
     .catch(() => {});
 };
 
+// Background texture: the same words over and over, filling the whole screen with no gaps.
+const GHOST_WORDS = ['LA MILLOR QUINA', 'COSTA BRAVA', 'QUINA MUSICAL', 'uUH QUINA'];
+const GHOST_LINES = Array.from({ length: 10 }, (_, i) =>
+  Array.from({ length: 4 }, (_, j) => GHOST_WORDS[(i + j) % GHOST_WORDS.length]).join(' '),
+);
+
 const SHORTCUTS: [string, string][] = [
   ['Enter', 'Següent número'],
   ['L', 'Línia'],
@@ -126,10 +132,9 @@ const App: React.FC = () => {
   return (
     <div className="app">
       <div className="ghost" aria-hidden="true">
-        <span>LA MILLOR</span>
-        <span>QUINA</span>
-        <span>MUSICAL</span>
-        <span>COSTA BRAVA</span>
+        {GHOST_LINES.map((line, i) => (
+          <span key={i}>{line}</span>
+        ))}
       </div>
 
       <header className="header">
@@ -163,7 +168,6 @@ const App: React.FC = () => {
           <section className="card last-card">
             <div className="card-head">
               <div className="card-title">Últims números</div>
-              <div className="card-note">Del més recent a l&apos;anterior</div>
             </div>
             <div className="last-row">
               {Array.from({ length: 5 }, (_, i) => {

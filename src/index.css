@@ -55,19 +55,23 @@ kbd {
 
 .ghost {
   position: fixed;
-  inset: -2vh -2vw;
+  inset: -3vh -10vw;
   z-index: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  overflow: hidden;
   font-family: var(--display);
-  font-size: 23vh;
-  line-height: 0.9;
+  font-size: 15vh;
+  line-height: 0.84;
   letter-spacing: -0.02em;
-  color: var(--pink-deep);
+  color: #e51987;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+.ghost span:nth-child(even) {
+  margin-left: -1.4em;
 }
 
 /* ───────── Layout ───────── */
@@ -77,8 +81,8 @@ kbd {
   height: 100vh;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 18px;
-  padding: 26px 22px 22px;
+  gap: 12px;
+  padding: 12px 22px 6px;
 }
 
 .app > :not(.ghost):not(.celebration) {
@@ -186,7 +190,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 4px 12px;
+  padding: 4px 4px 10px;
 }
 
 .header__brand {
@@ -196,7 +200,7 @@ kbd {
 }
 
 .header .wordmark {
-  font-size: 60px;
+  font-size: 50px;
   margin-left: 6px;
 }
 
