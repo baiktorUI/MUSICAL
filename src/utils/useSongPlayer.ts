@@ -26,22 +26,19 @@ export function useSongPlayer(number: number | null): SongPlayer {
 
     const audio = new Audio(bingoContent[number].song);
     audio.volume = 0.5;
+    // When the song ends it starts again; only Enter moves on to another number.
+    audio.loop = true;
     audioRef.current = audio;
 
     const onMeta = () => setDuration(audio.duration);
     const onTime = () => setProgress(audio.currentTime);
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
-    const onEnded = () => {
-      audio.currentTime = 0;
-      setProgress(0);
-    };
 
     audio.addEventListener('loadedmetadata', onMeta);
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('play', onPlay);
     audio.addEventListener('pause', onPause);
-    audio.addEventListener('ended', onEnded);
 
     audio.play().catch((error) => {
       // AbortError just means the next number was drawn before this song started.
@@ -55,7 +52,6 @@ export function useSongPlayer(number: number | null): SongPlayer {
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('play', onPlay);
       audio.removeEventListener('pause', onPause);
-      audio.removeEventListener('ended', onEnded);
       if (audioRef.current === audio) audioRef.current = null;
     };
   }, [number]);
