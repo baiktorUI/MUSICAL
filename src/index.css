@@ -200,24 +200,6 @@ kbd {
   margin-left: 6px;
 }
 
-.header__tagline {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--display);
-  font-size: 15px;
-  color: var(--ink);
-  transform: rotate(-3deg);
-}
-
-.header__tagline strong {
-  font-family: var(--body);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 34px;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
 .header__actions {
   display: flex;
   align-items: center;

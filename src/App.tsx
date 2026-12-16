@@ -135,10 +135,6 @@ const App: React.FC = () => {
       <header className="header">
         <div className="header__brand">
           <Logo />
-          <div className="header__tagline">
-            LA QUINA DELS
-            <strong>Uuhquexungu!</strong>
-          </div>
         </div>
         <div className="header__actions">
           {showLiniaCantada && !showQuinaMessage && <span className="pill pill--linia">Línia cantada</span>}
