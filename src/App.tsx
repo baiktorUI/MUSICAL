@@ -103,9 +103,10 @@ const App: React.FC = () => {
       event.preventDefault();
       generateRandomNumber();
     } else if (key === 'l') {
-      setShowLiniaCantada((prev) => !prev);
+      // L and Q only open the prize screens; Esc closes them.
+      setShowLiniaCantada(true);
     } else if (key === 'q') {
-      setShowQuinaMessage((prev) => !prev);
+      setShowQuinaMessage(true);
     } else if (key === 'p' || event.key === ' ') {
       event.preventDefault();
       if (!event.repeat) player.toggle();
