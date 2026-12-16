@@ -2,22 +2,18 @@ import React from 'react';
 
 interface BingoBoardProps {
   markedNumbers: number[];
-  showQuinaMessage: boolean;
+  currentNumber: number | null;
 }
 
-export const BingoBoard: React.FC<BingoBoardProps> = ({ markedNumbers, showQuinaMessage }) => {
+export const BingoBoard: React.FC<BingoBoardProps> = ({ markedNumbers, currentNumber }) => {
+  const marked = new Set(markedNumbers);
   return (
-    <div className="bingo-board">
-      {[...Array(90)].map((_, i) => {
+    <div className="board-grid">
+      {Array.from({ length: 90 }, (_, i) => {
         const number = i + 1;
-        const isMarked = markedNumbers.includes(number);
+        const state = number === currentNumber ? 'is-current' : marked.has(number) ? 'is-marked' : '';
         return (
-          <div
-            key={number}
-            className={`bingo-number ${isMarked ? 'marked' : ''} ${
-              !isMarked && showQuinaMessage ? 'faded' : ''
-            }`}
-          >
+          <div key={number} className={`board-cell ${state}`}>
             {number.toString().padStart(2, '0')}
           </div>
         );

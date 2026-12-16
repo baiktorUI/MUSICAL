@@ -1,23 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Logo } from './components/Logo';
 import { BingoBoard } from './components/BingoBoard';
 import { MediaPanel } from './components/MediaPanel';
-import { launchFireworks, launchSchoolPride, stopConfetti } from './utils/confetti';
+import { Celebration } from './components/Celebration';
 import { useNumberStore } from './utils/numberGenerator';
+import { useSongPlayer } from './utils/useSongPlayer';
 import './index.css';
+
+const pad = (n: number) => n.toString().padStart(2, '0');
 
 const App: React.FC = () => {
   const [currentNumber, setCurrentNumber] = useState<number | null>(null);
   const [previousNumbers, setPreviousNumbers] = useState<number[]>([]);
   const [showLiniaCantada, setShowLiniaCantada] = useState(false);
   const [showQuinaMessage, setShowQuinaMessage] = useState(false);
-  const [animate, setAnimate] = useState(false);
+  const [animKey, setAnimKey] = useState(0);
   const [enterEnabled, setEnterEnabled] = useState(true);
 
   const numberStore = useNumberStore();
-  const fireworksIntervalRef = useRef<number | null>(null);
-  const schoolPrideAnimationRef = useRef<number | null>(null);
-  const liniaCantadaFireworksRef = useRef<number | null>(null);
+  const player = useSongPlayer(currentNumber);
 
   useEffect(() => {
     numberStore.initialize();
@@ -25,7 +26,7 @@ const App: React.FC = () => {
 
   const generateRandomNumber = () => {
     if (!enterEnabled) return;
-    
+
     const nextNumber = numberStore.getNextNumber();
     if (nextNumber === null) {
       numberStore.reset();
@@ -35,9 +36,8 @@ const App: React.FC = () => {
     }
 
     setCurrentNumber(nextNumber);
-    setPreviousNumbers(prev => [nextNumber, ...prev]);
-    setAnimate(true);
-    setTimeout(() => setAnimate(false), 500);
+    setPreviousNumbers((prev) => [nextNumber, ...prev]);
+    setAnimKey((k) => k + 1);
   };
 
   useEffect(() => {
@@ -46,11 +46,11 @@ const App: React.FC = () => {
         generateRandomNumber();
       }
       if (event.key.toLowerCase() === 'l') {
-        setShowLiniaCantada(prev => !prev);
+        setShowLiniaCantada((prev) => !prev);
       }
       if (event.key.toLowerCase() === 'q') {
-        setShowQuinaMessage(prev => !prev);
-        setEnterEnabled(prev => !prev);
+        setShowQuinaMessage((prev) => !prev);
+        setEnterEnabled((prev) => !prev);
       }
     };
 
@@ -58,79 +58,115 @@ const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [enterEnabled]);
 
-  useEffect(() => {
-    if (showLiniaCantada) {
-      launchFireworks(liniaCantadaFireworksRef);
-    } else {
-      stopConfetti(liniaCantadaFireworksRef, { current: null });
-    }
-  }, [showLiniaCantada]);
-
-  useEffect(() => {
-    if (showQuinaMessage) {
-      launchFireworks(fireworksIntervalRef);
-      launchSchoolPride(schoolPrideAnimationRef);
-    } else {
-      stopConfetti(fireworksIntervalRef, schoolPrideAnimationRef);
-    }
-  }, [showQuinaMessage]);
+  const lastNumbers = previousNumbers.slice(0, 5);
+  const pending = 90 - previousNumbers.length;
+  const celebration = showQuinaMessage ? 'quina' : showLiniaCantada ? 'linia' : null;
 
   return (
-    <div className="app-container">
-      <div className="current-number-box">
-        {showQuinaMessage ? (
-          <span className="han-cantat-quina">HAN CANTAT QUINA! 🎉🎉🎉</span>
-        ) : (
-          <div className={`current-number ${animate ? 'animate-flash' : ''}`}>
-            {currentNumber?.toString().padStart(2, '0') ?? '?'}
+    <div className="app">
+      <header className="header">
+        <div className="header__brand">
+          <div className="header__tagline">
+            BONA MÚSICA.
+            <br />
+            BONA
+            <br />
+            COMPANYIA.
           </div>
-        )}
-      </div>
-
-      <div className="side-box">
-        <div className="side-content">
-          {showQuinaMessage ? (
-            <span className="han-cantat-quinabox">HAN CANTAT QUINA! 🎉🎉🎉</span>
-          ) : (
-            previousNumbers
-              .filter(num => num !== currentNumber)
-              .slice(0, 5)
-              .map((num, index) => (
-                <span key={index} className={`previous-number opacity-${index}`}>
-                  {num.toString().padStart(2, '0')}
-                </span>
-              ))
-          )}
+          <div className="logo-badge">
+            <Logo />
+          </div>
         </div>
-      </div>
+        <div className="header__actions">
+          {showLiniaCantada && !showQuinaMessage && <span className="pill pill--linia">Línia cantada</span>}
+          {showQuinaMessage && <span className="pill pill--quina">Quina cantada</span>}
+          <span className="pill">
+            <span className="pill__dot" /> Quina musical
+          </span>
+        </div>
+      </header>
 
-      <div className="additional-box">
-        <Logo />
-      </div>
+      <main className="main">
+        <div className="col col--left">
+          <section className="card now-card">
+            <div className="card-title">ARA SONA /</div>
+            <div className="now-number-wrap">
+              <div key={animKey} className={`now-number ${currentNumber ? 'pop' : 'is-empty'}`}>
+                {currentNumber ? pad(currentNumber) : '?'}
+              </div>
+            </div>
+            <div className="now-caption">Escolta, marca i canta.</div>
+          </section>
 
-      <MediaPanel
-        currentNumber={currentNumber}
-        showQuinaMessage={showQuinaMessage}
-      />
+          <MediaPanel currentNumber={currentNumber} player={player} />
+        </div>
 
-      <div className={`large-box ${showQuinaMessage ? 'highlight' : ''}`}>
-        <BingoBoard
-          markedNumbers={previousNumbers}
-          showQuinaMessage={showQuinaMessage}
-        />
-      </div>
+        <div className="col col--right">
+          <section className="card last-card">
+            <div className="card-head">
+              <div className="card-title">Últims números</div>
+              <div className="card-note">Del més recent a l&apos;anterior</div>
+            </div>
+            <div className="last-row">
+              {Array.from({ length: 5 }, (_, i) => {
+                const n = lastNumbers[i];
+                return (
+                  <div
+                    key={i === 0 ? `first-${animKey}` : i}
+                    className={`last-cell ${i === 0 && n ? 'is-latest' : ''} ${n ? '' : 'is-empty'}`}
+                  >
+                    {n ? pad(n) : '–'}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
-      <div className="small-box">
-        {showQuinaMessage ? (
-          <span className="han-cantat-quina">HAN CANTAT QUINA! 🎉🎉🎉</span>
-        ) : (
-          showLiniaCantada && (
-            <span className={`linia-cantada ${showLiniaCantada ? 'show' : ''}`}>
-              LÍNIA CANTADA!! 🎉🎉
-            </span>
-          )
-        )}
-      </div>
+          <section className="card board-card">
+            <div className="card-head">
+              <div className="board-title">
+                El repertori <span className="slash">/</span> <span className="board-pending">{pending} pendents</span>
+              </div>
+              <div className="counter">
+                <strong>{previousNumbers.length}</strong> / 90
+              </div>
+            </div>
+            <BingoBoard markedNumbers={previousNumbers} currentNumber={currentNumber} />
+            <div className="board-foot">
+              <div className="legend">
+                <span>
+                  <i className="dot dot--current" /> Actual
+                </span>
+                <span>
+                  <i className="dot dot--marked" /> Ja ha sortit
+                </span>
+              </div>
+              <div className="board-claim">90 TEMES. UNA SOLA VEU.</div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer className="shortcuts">
+        <div className="shortcuts__label">
+          Dreceres
+          <br />
+          de teclat
+        </div>
+        <div className="shortcut">
+          <kbd>Enter</kbd> Següent número
+        </div>
+        <div className="shortcut">
+          <kbd>L</kbd> Línia
+        </div>
+        <div className="shortcut">
+          <kbd>Q</kbd> Quina
+        </div>
+      </footer>
+
+      {celebration && (
+        <Celebration type={celebration} count={previousNumbers.length} lastNumber={currentNumber} />
+      )}
     </div>
   );
 };
